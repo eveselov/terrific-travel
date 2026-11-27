@@ -185,7 +185,7 @@ def play(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="A kid-like player agent for a text game.")
+    parser = argparse.ArgumentParser(description="aiKid - a kid-like player agent for a text game.")
     parser.add_argument("game", help="a game profile in games/, e.g. phantom_island")
     parser.add_argument("--persona", default="max", help="a persona in personas/ (default: max)")
     parser.add_argument(

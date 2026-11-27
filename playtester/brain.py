@@ -1,9 +1,9 @@
 """The player agent's mind: Claude, playing as the persona (local.py: a local model).
 
-Each turn is one request, built afresh: the persona, the kid's notes, the few turns
-still remembered and the screen as the kid read it. Nothing else reaches the model,
+Each turn is one request, built afresh: the persona, the aiKid's notes, the few turns
+still remembered and the screen as the aiKid read it. Nothing else reaches the model,
 so it knows the game only from its screens. One answer per turn, in a fixed shape
-(structured output): what the kid thinks, types and feels.
+(structured output): what the aiKid thinks, types and feels.
 """
 
 from dataclasses import dataclass
@@ -35,7 +35,7 @@ Feeling = Literal["curious", "excited", "happy", "proud", "confused", "bored", "
 
 
 class Move(BaseModel):
-    """The kid's answer to one screen."""
+    """The aiKid's answer to one screen."""
 
     thought: str = Field(description="What goes through your head now, said out loud.")
     command: str = Field(description="Exactly what you type next: one line.")
@@ -82,7 +82,7 @@ class Spend:
 
 
 class Mind(Protocol):
-    """What plays the kid: Claude (Brain), or a local model (local.LocalBrain)."""
+    """What plays the aiKid: Claude (Brain), or a local model (local.LocalBrain)."""
 
     model: str  # the name shown in the report
     spend: Spend
@@ -191,7 +191,7 @@ def debrief_question(kid: Kid, outcome: str) -> str:
 
 
 class Brain:
-    """Asks Claude for the kid's next move."""
+    """Asks Claude for the aiKid's next move."""
 
     cost_note: str = "estimate"
     unreadable: int = 0  # structured output: every answer can be read
@@ -227,7 +227,7 @@ class Brain:
         return response.parsed_output
 
     def debrief(self, kid: Kid, outcome: str) -> str:
-        """Afterwards, the kid tells the grown-up who made the game how it went."""
+        """Afterwards, the aiKid tells the grown-up who made the game how it went."""
         question: str = debrief_question(kid, outcome)
         response = self.client.beta.messages.create(
             model=self.model,

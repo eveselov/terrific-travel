@@ -115,7 +115,7 @@ def read_move(text: str) -> Move | None:
 
 
 class LocalBrain:
-    """Asks a local Qwen3 for the kid's next move."""
+    """Asks a local Qwen3 for the aiKid's next move."""
 
     def __init__(self, name: str, seed: int = 0) -> None:
         if name not in MODELS:
@@ -179,7 +179,7 @@ class LocalBrain:
         if move is None:
             self.unreadable += 1
             return Move(
-                thought="(The model's answer couldn't be read, so the kid looks around.)",
+                thought="(The model's answer couldn't be read, so the aiKid looks around.)",
                 command="look",
                 feeling="confused",
                 noticed="",

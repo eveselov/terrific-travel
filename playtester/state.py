@@ -1,4 +1,4 @@
-"""The kid's memory between runs, so that a playthrough can go on over several sittings.
+"""The aiKid's memory between runs, so that a playthrough can go on over several sittings.
 
 The game keeps its own state on the server; this file keeps the player's side: the
 turns played, the notes, the lines already seen and the earlier sittings. One file per

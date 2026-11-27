@@ -3,7 +3,7 @@
 Python 3.13 no longer has `telnetlib`, and a player needs very little of telnet: the
 client refuses every option the server offers (compression, window size, MSDP...),
 so the server falls back to plain text with ANSI colours. Colours are kept: the game
-uses them for meaning (white words to follow up, yellow clues), and a kid sees them.
+uses them for meaning (white words to follow up, yellow clues), and an aiKid sees them.
 """
 
 import codecs

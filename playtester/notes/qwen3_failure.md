@@ -75,3 +75,31 @@ It is better: 1.7B reads the screen and tries sensible commands. Two things to w
 To judge whether 1.7B is useful, compare its report with a Haiku run of the same persona over a similar number of turns. A Haiku run costs about 10 cents by my estimate and finishes in minutes. If the two find the same problems in the game, 1.7B is usable when you're offline. If 1.7B mostly finds its own confusions, Haiku is the better cheap option.
 
 My earlier offer still stands: strip colour tags from commands, which 0.6B tripped over and which helps every model.
+
+## Conclusion about using Qwen3 in PlayTester
+
+**Q:** *I have two questions about that:*
+
+1. *Is it still worth doing? Even Haiku appeared too weak to solve the game, so Qwen3-1.7 will be most likely absolutely helpless, not worth effort.*
+2. *Would the change affect the code (in game? in PlayTester?) by making it more complex?*
+
+
+**1. Is it still worth doing?** No. I'd leave the local models as they are.
+
+- **They can't do the job the playtester is for.** Its job is to find where a kid gets stuck. Haiku is far stronger than Qwen3-1.7B and still never finished. Even with all five changes, 1.7B would at best type sensible commands for a while. It would get stuck long before the parts of the game you need tested, and its being stuck would say nothing about the game.
+- **It's slow here.** On this PC, 1.7B takes about 100 seconds a turn on the CPU. A 150-turn run would take over four hours, for findings a $0.10 Haiku run gives better.
+- **What they're good for already works:** trying the playtester itself, its telnet, reports, sittings and memory, at no cost. 0.6B does that today: it answers in valid JSON, which is all a plumbing check needs.
+
+**2. Would it make the code more complex?** The game wouldn't change at all; only the playtester would, and some of the changes would cost more than they look:
+
+| Change | Where | Cost |
+|---|---|---|
+| 1. Think first | already done | none |
+| 4. Lower temperature | one number in `local.py` | trivial |
+| 2. Shorter prompt with fewer answer fields | a second prompt next to `brain.py`'s | **Splits the prompts.** Local runs would no longer be comparable with Claude runs (DESIGN.md: "same prompts, same limits, so the reports compare"), and the report would lose the fields it builds on (`noticed`, `hard_words`). |
+| 3. No repeated "You typed" lines | the turn prompt | Changes what every model sees, Claude too, or splits the prompt again. |
+| 5. Choose the command from a list | a new screen parser, plus a different answer format | **The biggest.** The game's screens would need parsing for exits, white words and things. It also changes what is being tested: a kid picking from a menu isn't a kid typing. |
+
+So 4 is free but pointless on its own, and 2, 3 and 5 make the playtester more complex, and less true to its design, for a player that still couldn't finish.
+
+**My recommendation:** leave the local models as they are, as a free way to test the playtester. Mark this list in your notes file as considered and not pursued. If a much stronger small model appears later, the place to try it is already there (`local.MODELS`).

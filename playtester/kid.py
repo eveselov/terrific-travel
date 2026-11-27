@@ -1,16 +1,16 @@
-"""The kid's limits, enforced by the playtester rather than asked of the model.
+"""The aiKid's limits, enforced by the playtester rather than asked of the model.
 
 A model told "you have a short attention span" still reads every word. So the
 playtester decides what the player agent gets to see and remember: long screens are
 cut off where attention runs out, only the last few turns are remembered, fingers
-slip, boredom grows when nothing happens, and a sitting lasts as long as the kid has.
+slip, boredom grows when nothing happens, and a sitting lasts as long as the aiKid has.
 
 Boredom: progress (a new clue, a new place: the game profile says what that looks like)
 ends it; a good amount of new text eases it a little; anything else adds to it. Text
 that differs only in a short quoted word ("Command 'norht' is not available") is not new.
 
-Sitting length: each sitting the kid has some minutes to play, picked from the persona's
-range. When they are up, the kid is told it must stop soon, and stops at the next good
+Sitting length: each sitting the aiKid has some minutes to play, picked from the persona's
+range. When they are up, the aiKid is told it must stop soon, and stops at the next good
 moment (progress), or a few turns later anyway.
 """
 
@@ -22,18 +22,18 @@ from profiles import GameProfile, Persona
 
 TAG: re.Pattern[str] = re.compile(r"</?\w+>")
 QUOTED: re.Pattern[str] = re.compile(r"'[^'\n]{1,30}'|\"[^\"\n]{1,30}\"")
-SECONDS_PER_TURN: int = 30  # a kid's pace: read, think, type
+SECONDS_PER_TURN: int = 30  # an aiKid's pace: read, think, type
 NEW_WORDS: int = 12  # new words on a screen that count as something new to read
-STOP_GRACE: int = 5  # turns after time is up before the kid stops anyway
+STOP_GRACE: int = 5  # turns after time is up before the aiKid stops anyway
 
 
 @dataclass
 class Seen:
-    """One screen as the kid took it in."""
+    """One screen as the aiKid took it in."""
 
     text: str  # what was read, colour tags kept
     skipped: int  # words not read
-    novel: bool  # a good amount of text the kid hadn't seen before
+    novel: bool  # a good amount of text the aiKid hadn't seen before
     bored: bool  # nothing has happened for `patience` turns
     tired: bool  # past `tired_after` turns
     progress: bool = False  # the game moved on: a clue, a new place...
@@ -46,7 +46,7 @@ class Turn:
 
     number: int
     seen: Seen
-    intended: str = ""  # what the kid meant to type
+    intended: str = ""  # what the aiKid meant to type
     typed: str = ""  # what reached the game (with a typo, sometimes)
     thought: str = ""
     feeling: str = ""
@@ -152,14 +152,14 @@ class Kid:
 
     @property
     def minutes_played(self) -> int:
-        """This sitting's length so far, at a kid's pace."""
+        """This sitting's length so far, at a aiKid's pace."""
         return round(self.turns_this_sitting * SECONDS_PER_TURN / 60)
 
     def time_up(self) -> bool:
         return self.timed and self.turns_this_sitting >= self.sitting_turns
 
     def must_stop(self) -> bool:
-        """Time was up a few turns ago, and no good moment came: the kid stops anyway."""
+        """Time was up a few turns ago, and no good moment came: the aiKid stops anyway."""
         return self.timed and self.turns_this_sitting >= self.sitting_turns + STOP_GRACE
 
     @property
@@ -187,7 +187,7 @@ class Kid:
         self.boredom = 0
 
     def attention(self) -> int:
-        """Words read on one screen; halved once the kid is tired."""
+        """Words read on one screen; halved once the aiKid is tired."""
         words: int = self.persona.traits.attention_words
         return max(20, words // 2) if self.tired() else words
 
@@ -242,7 +242,7 @@ class Kid:
         )
 
     def gives_up(self) -> bool:
-        """Bored for twice as long as patience lasts: the kid walks away."""
+        """Bored for twice as long as patience lasts: the aiKid walks away."""
         return self.boredom >= 2 * self.persona.traits.patience
 
     def type(self, command: str) -> str:
