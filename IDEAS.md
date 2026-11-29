@@ -340,3 +340,52 @@ I wouldn't go as far as positions only, though. I'd remove the case that misled 
 With that, every `sail` means one of two clear things: *go to that place*, or *search a day that way*. The ship never goes further than the player expects.
 
 This is a small change: one rule in the `sail` code for the port, and a few texts in `ship.yaml`. I'll wait until you ask.
+
+## Idea 15. A World to Wander
+
+**Q:** *What would you say about a game with not a single puzzle or task to solve, just a world that's fun to wander and explore? Lots of fun surprises, jokes and interesting facts. Played with a friend, it could have some competition in collecting things. Maybe small single-step tasks too. No closed timeframe, just a place to have fun.*
+
+It would suit the series well, because it's the opposite of Phantom Island. Design rule 2 already says wandering and open play "may suit other games". This would be that other game.
+
+### It already exists
+
+- **Animal Crossing** is the closest. Nothing to win and no ending. You wander, collect fish, bugs and fossils, give them to a museum, and enjoy jokes and small surprises. It teaches quietly: the museum owl tells you a real fact about each fossil.
+- **A Short Hike** is a small island you can explore in about an hour, full of tiny errands and odd characters. You can ignore its one "goal".
+- **Minecraft in creative mode** is the version the kids already know.
+- **Social MUDs** (TinyMUD, LambdaMOO) are the text versions. The first MUDs split early into game MUDs with quests and levels, and social MUDs that were just places to hang out, explore, and **build rooms yourself**. Bartle's player types include "explorers", who play only to find what's there. Evennia comes from this tradition, so this kind of game is native to it.
+- **Kingdom of Loathing** is a browser game whose main draw is its jokes.
+
+### The main risk: losing interest
+
+In Idea 11 the game lost its purpose after about 20 minutes, even with a mystery to drive it. A wandering game has no mystery at all. So it lives or dies on **how often something rewards you**: roughly, something funny or surprising every minute or two, and something that grows every few minutes. Three things carry that:
+
+1. **Collections with visible counts:** "Shells 7 of 20", "Postcards 3 of 12", "Strange animals 5 of 30". Here the meters from Idea 11 are the game itself, not an add-on. A fact book (Knowledge) is one of them.
+2. **Things that change:** day and night, weather, tides. Something rare appears only at night or in a storm, and a character's joke changes with the weather. That gives a reason to come back.
+3. **Something that stays yours** (the Minecraft feeling). For example, each player gets a cabin or a little **museum room** where finds go on display, with a label and the fact about each one.
+
+### Ideas that fit Terrific Travel
+
+- **A cabinet of curiosities on a ship.** In the 1600s, travellers collected oddities for their *Wunderkammer*: narwhal tusks sold as unicorn horns, "mermaids" stitched together from monkeys and fish. That's history, jokes and collecting at once. Some items could be **famous fakes**, so kids learn "is this real?" in a fun way.
+- **Wander through old maps** (Idea 2, without puzzles). Sail on a 1650 map with sea monsters at the edges and California as an island, and meet the monsters. Each wrong map is a funny place to explore, and the fact book says what was really there.
+- **A small world dense with jokes:** talking signposts, a parrot that repeats things, a lighthouse keeper with a new bad joke every day.
+
+### Playing with a friend
+
+- **A race, but with trading.** If duplicates can be swapped ("my blue shell for your stamp"), the game rewards talking to each other, not just grabbing first.
+- **First discoverer.** The first to find something gets their name on it for good: *"Glowing jellyfish: first seen by Sam."* Competition without a loser.
+- **Hide and seek.** One player hides an item and leaves a hint, the other finds it: single-step tasks the kids make for each other.
+- **Small errands**, like "the cook needs a lemon": one step, optional, rewarded with a joke, a fact or a collectible.
+
+### Two things only this kind of game allows
+
+1. **The kids can build it.** Evennia has building commands built in (`dig`, `create`, `describe`). In a sandbox nothing can be spoiled (unlike decision 11 for the mystery), so the co-designers can add rooms, jokes and hidden things for each other inside the game. Probably the strongest argument for this game.
+2. **A safer home for AI characters.** In Phantom Island chatty characters are switched off because chat looks like a lead (design rule 1). Here chat is the point, and there's no hidden truth for a small model to break. The usual limits still apply: short replies, safe topics, no logging of what the kids type.
+
+### Content cost
+
+A sandbox eats content faster than a mystery, because each joke is enjoyed once. Ways to keep up:
+- tables of small surprises that rotate by day or weather;
+- the kids' own building;
+- later, perhaps AI-written flavour text, harmless here because it can't mislead.
+
+Facts are the exception: they must be true, so they're written or checked by hand.
