@@ -33,6 +33,7 @@ CLUE_COLOUR: str = "|y"
 NOTED: str = "Noted in the journal:"
 JOURNAL: str = "journal"
 JOURNAL_SOURCES: str = "journal sources"
+JOURNAL_ALL: str = "journal all"
 THINK: str = "think"
 REPORT: str = "report"
 NEW: str = "(new)"
@@ -328,12 +329,67 @@ def _task_lines(content: Content) -> list[str]:
     return lines
 
 
-def journal_text(owner: Any) -> str:
+def used_clues(content: Content) -> dict[str, str]:
+    """
+    The clues that have done their job, each with what it proved (playtest 2026-11-28): the
+    proof of a settled council step or of an answered report question, and the clues that
+    led to one of those (`led_to`). A clue that proved several things goes with the first.
+    """
+    expedition: Any = get_expedition()
+    used: dict[str, str] = {}
+    for council in content.councils.values():
+        for step in council.steps:
+            if expedition.met((step.sets,)):
+                for part in step.right.proof:
+                    for clue in part.clues:
+                        if clue in content.clues:
+                            used.setdefault(clue, f"The council agreed: {step.agreed}")
+    report: ReportSpec | None = content.report
+    if report is not None:
+        for number, question in enumerate(report.questions, start=1):
+            if question.id in expedition.answers:
+                for proof in question.right.proof:
+                    for clue in proof.clues:
+                        if clue in content.clues:
+                            used.setdefault(
+                                clue, f"Question {number} answered: {question.right.answer}"
+                            )
+    for clue_id in content.clues:  # follow `led_to` (the content check rules out circles)
+        target: str | None = clue_id
+        while target is not None and target not in used:
+            target = content.clues[target].led_to
+        if target is not None:
+            used.setdefault(clue_id, used[target])
+    return used
+
+
+def _used_lines(
+    numbered: list[tuple[int, str, str]], used: dict[str, str], content: Content
+) -> list[str]:
+    """
+    The used clues, dimmed, by what they proved, titles only: `1. The Halcyon's compass;
+    2. Coral in the hinge`. `numbered` is (journal number, clue id, the new mark).
+    """
+    groups: dict[str, list[str]] = {}
+    for number, clue_id, mark in numbered:
+        groups.setdefault(used[clue_id], []).append(
+            f"{number}. {content.clues[clue_id].title}{mark}"
+        )
+    lines: list[str] = [f"{notices.QUIET}Used already, by what they proved:|n"]
+    for label, titles in groups.items():
+        lines.append(f"{notices.QUIET}  {label}|n")
+        lines.append(f"{notices.QUIET}    {'; '.join(titles)}|n")
+    return lines
+
+
+def journal_text(owner: Any, everything: bool = False) -> str:
     """
     The journal, as shown by the `journal` command: the expedition's task first (always
     there, once given, so players can look up what they are here for), then the clues
     found, those the owner hasn't seen here yet marked new, and what's new in `think`
-    and `report`.
+    and `report`. The clues still to use come first, in full; the used ones follow,
+    dimmed and grouped by what they proved, titles only, unless `everything` is asked for
+    (`journal all`).
     """
     content: Content = load_content()
     entries: list[JournalEntry] = _listed_entries()
@@ -351,12 +407,25 @@ def journal_text(owner: Any) -> str:
         return "\n".join(lines)
     keys: list[str] = [f"clue:{entry.clue}" for entry in entries]
     new: set[str] = unseen(owner, keys)
+    used: dict[str, str] = {} if everything else used_clues(content)
+    done: list[tuple[int, str, str]] = []
     for number, (entry, key) in enumerate(zip(entries, keys, strict=True), start=1):
         clue: ClueSpec = content.clues[entry.clue]
         mark: str = f" {NEW}" if key in new else ""
-        lines.append(f"{number}. {CLUE_COLOUR}{clue.title}|n: {clue.journal}{mark}")
+        if entry.clue in used:
+            done.append((number, entry.clue, mark))
+        else:
+            lines.append(f"{number}. {CLUE_COLOUR}{clue.title}|n: {clue.journal}{mark}")
+    if done:
+        if len(done) == len(entries):
+            lines.append("Every clue found so far has been used.")
+        lines.append("")
+        lines.extend(_used_lines(done, used, content))
     get_expedition().mark_seen(owner.id, keys)
-    lines.append(f"\n(Who found what, and from whom: |w{JOURNAL_SOURCES}|n)")
+    lines.append("")
+    if done:
+        lines.append(f"(Every clue in full: |w{JOURNAL_ALL}|n)")
+    lines.append(f"(Who found what, and from whom: |w{JOURNAL_SOURCES}|n)")
     connections: list[str] = [f"think:{c.id}" for c in open_connections()]
     if connections:
         fresh: int = len(unseen(owner, connections))

@@ -59,8 +59,9 @@ things:
       Crane's hand comes down on the compass. "Looking is free, friend. Taking isn't."
     desc: >
       A heavy brass compass in pride of place on Crane's stall. Its needle still swings
-      north. On the lid, one word is engraved: [[HALCYON]]. It might be worth a closer look
-      (|wexamine compass|n).
+      north. On the lid, one word is engraved: HALCYON. So the story is true: [[this is the
+      lost ship's own compass, and something of her survived]]. It might be worth a closer
+      look (|wexamine compass|n).
     clue: C1
     close:
       text: >

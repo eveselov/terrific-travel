@@ -227,12 +227,15 @@ class CmdJournal(Command):
 
     Usage:
       journal
+      journal all
       journal sources
 
     The journal starts with the expedition's task. Every clue anyone in the
     expedition finds is written below it. Clues are shown in yellow when you find
-    them. journal sources shows who found each clue, where, and from whom or what,
-    so you can compare what different sources said.
+    them. Once a clue has proved what it was for, it moves down to the used ones,
+    in grey. journal all shows every clue in full. journal sources shows who
+    found each clue, where, and from whom or what, so you can compare what
+    different sources said.
     """
 
     key = "journal"
@@ -243,6 +246,8 @@ class CmdJournal(Command):
     def func(self) -> None:
         if self.args.strip().lower() in ("sources", "source", "who"):
             self.caller.msg(journal_sources_text(self.caller))
+        elif self.args.strip().lower() in ("all", "full", "everything"):
+            self.caller.msg(journal_text(self.caller, everything=True))
         else:
             self.caller.msg(journal_text(self.caller))
 

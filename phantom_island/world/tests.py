@@ -276,7 +276,11 @@ class TestContent(TestCase):
         self.assertEqual(revealed, set(content.clues))
 
     def test_a_clue_text_without_a_mark_is_an_error(self) -> None:
-        error: ContentError = self._broken_copy(THINGS_FILE, "[[HALCYON]]", "HALCYON")
+        error: ContentError = self._broken_copy(
+            THINGS_FILE,
+            "[[this is the\n      lost ship's own compass, and something of her survived]]",
+            "this is the\n      lost ship's own compass, and something of her survived",
+        )
         self.assertIn("marks no part", str(error))
 
     def test_the_crew_give_no_clues(self) -> None:
@@ -337,6 +341,12 @@ class TestContent(TestCase):
     def test_a_connection_with_an_unknown_clue_is_an_error(self) -> None:
         error: ContentError = self._broken_copy(CLUES_FILE, "needs: [C7, C8]", "needs: [C7, C88]")
         self.assertIn("connection oak", str(error))
+
+    def test_a_clue_that_proves_nothing_and_leads_nowhere_is_an_error(self) -> None:
+        error: ContentError = self._broken_copy(CLUES_FILE, "    led_to: C3\n", "")
+        self.assertIn("C1: proves nothing", str(error))  # C1 leads to C2, which now doesn't
+        circle: ContentError = self._broken_copy(CLUES_FILE, "    led_to: C3\n", "    led_to: C1\n")
+        self.assertIn("circle", str(circle))
 
     def test_the_right_theory_must_not_open_alone(self) -> None:
         rival: str = "        opens: [[C2, C7, C13]]\n        reply: >\n          Coral grows"
@@ -1212,7 +1222,7 @@ class TestLookingAndTheJournal(DiscoveryTest):
     def test_the_compass_reveals_a_clue_in_yellow(self) -> None:
         self.at(self.char1, "market")
         seen: str = self.do(self.char1, "look compass")
-        self.assertIn("|yHALCYON|n", seen)
+        self.assertIn("|ythis is the lost ship's own compass", seen)
         self.assertIn("Noted in the journal: Silas Crane is selling", seen)
         entry: JournalEntry = get_expedition().journal[0]
         self.assertEqual((entry.clue, entry.finder, entry.place), ("C1", self.char1.key, "Market"))
@@ -1806,6 +1816,36 @@ class TestReport(DiscoveryTest):
         self.assertIn("Answered: Wrecked on the island's Western Reef", journal)
         self.assertIn("Answered by", self.do(self.char1, "report"))
 
+    def test_used_clues_move_down_dimmed_by_what_they_proved(self) -> None:
+        self.find("C7", "C12")
+        before: str = self.do(self.char1, "journal")
+        self.assertIn("1. |yA wreck on the Western Reef|n: ", before)
+        self.assertNotIn("Used already", before)
+        self.assertNotIn("journal all", before)
+        self.do(self.char1, "report 1 d")
+        journal: str = self.do(self.char1, "journal")
+        self.assertIn("2. |yElder Ama's account|n: ", journal)
+        self.assertNotIn("1. |yA wreck", journal)
+        self.assertIn("|xUsed already, by what they proved:|n", journal)
+        self.assertIn("|x  Question 1 answered: Wrecked on the island's Western Reef", journal)
+        self.assertIn("|x    1. A wreck on the Western Reef|n", journal)
+        self.assertLess(journal.index("2. |y"), journal.index("Used already"))
+        self.assertIn("|wjournal all|n", journal)
+        full: str = self.do(self.char1, "journal all")
+        self.assertIn("1. |yA wreck on the Western Reef|n: ", full)
+        self.assertNotIn("Used already", full)
+
+    def test_a_clue_that_led_to_a_used_one_goes_with_it(self) -> None:
+        self.find("C1", "C2", "C3")
+        get_expedition().set_flag("worth_settled")
+        journal: str = self.do(self.char1, "journal")
+        self.assertIn("The council agreed: something of the Halcyon really is out there", journal)
+        self.assertIn(
+            "1. The Halcyon's compass (new); 2. Coral in the hinge (new); 3. Fishermen from",
+            journal,
+        )
+        self.assertIn("Every clue found so far has been used.", journal)
+
     def test_questions_can_be_answered_in_any_order(self) -> None:
         self.find("C12", "C9", "C8", "C11", "C13")
         self.assertIn("question 3 of 3", self.do(self.char1, "report 3"))
@@ -2326,6 +2366,13 @@ class TestRespect(DiscoveryTest):
         self.ship_at("anchorage")
         get_expedition().set_flag("village_seen")
         self.at(self.char1, "village")
+
+    def test_ama_on_respect_names_what_is_still_to_do(self) -> None:
+        self.assertIn("Respect is shown, not said", self.do(self.char1, "ask ama about respect"))
+        get_expedition().set_flag("respect_ama")
+        self.assertIn("ask tui about song", self.do(self.char1, "ask ama about respect"))
+        get_expedition().set_flag("respect_tui")
+        self.assertIn("You have shown it twice", self.do(self.char1, "ask ama about respect"))
 
     def test_nothing_counts_before_the_rule_is_known(self) -> None:
         heard: str = self.do(self.char1, "ask ama about village")

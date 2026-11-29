@@ -103,3 +103,5 @@ My earlier offer still stands: strip colour tags from commands, which 0.6B tripp
 So 4 is free but pointless on its own, and 2, 3 and 5 make the playtester more complex, and less true to its design, for a player that still couldn't finish.
 
 **My recommendation:** leave the local models as they are, as a free way to test the playtester. Mark this list in your notes file as considered and not pursued. If a much stronger small model appears later, the place to try it is already there (`local.MODELS`).
+
+*Clarified 2026-11-28:* "the local models" here are the playtester's own `--model qwen3-0.6b` / `qwen3-1.7b` / `qwen3-4b` option ([local.py](../local.py)), where Qwen3 plays the aiKid instead of Claude. That's the only place Qwen3 is used. The game's characters don't use any model yet (that's the later AI-characters phase, tried out in `llm_lab/`). "A free way to test the playtester" means checking the playtester's own code (telnet, logs, reports, sittings) after a change without paying for API calls. It doesn't mean testing the game. If that check isn't wanted, the option and `local.py` can be removed.

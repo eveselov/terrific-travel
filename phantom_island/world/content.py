@@ -311,6 +311,9 @@ class ClueSpec:
     id: str
     title: str
     journal: str
+    # The clue it led to, for a clue that proves nothing itself (the compass led to the coral):
+    # the journal shows it as used together with that one.
+    led_to: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1054,7 +1057,10 @@ def _clues(data: dict[str, Any]) -> dict[str, ClueSpec]:
             raise ContentError(f"{where}: clue ids are C and a number, like C7.")
         item: dict[str, Any] = _mapping(value, where)
         clues[clue_id] = ClueSpec(
-            id=clue_id, title=_text(item, "title", where), journal=_text(item, "journal", where)
+            id=clue_id,
+            title=_text(item, "title", where),
+            journal=_text(item, "journal", where),
+            led_to=_optional_text(item, "led_to", where),
         )
     return clues
 
@@ -1496,6 +1502,7 @@ def _check(content: Content) -> None:
     _check_report(content)
     _check_hints(content)
     _check_councils(content)
+    _check_clue_uses(content)
     _check_connection_ideas(content)
     if content.task is not None and content.task.after is not None:
         if content.task.after not in flags_set(content):
@@ -1774,6 +1781,47 @@ def flags_set(content: Content) -> set[str]:
                 if action.default.sets is not None:
                     flags.add(action.default.sets)
     return flags
+
+
+def proving_clues(content: Content) -> set[str]:
+    """The clues some council step or report answer has in its proof."""
+    proving: set[str] = set()
+    for council in content.councils.values():
+        for step in council.steps:
+            for part in step.right.proof:
+                proving.update(part.clues)
+    if content.report is not None:
+        for question in content.report.questions:
+            for proof in question.right.proof:
+                proving.update(proof.clues)
+    return proving & set(content.clues)
+
+
+def _check_clue_uses(content: Content) -> None:
+    """
+    Every clue is used (DECISIONS.md, 39): it proves a council step or a report answer, or
+    its `led_to` leads, clue by clue, to one that does. Nothing that leads nowhere looks
+    like a lead, and the journal can show every clue as used in the end.
+    """
+    proving: set[str] = proving_clues(content)
+    if not proving:  # no councils and no report yet: nothing to use clues for
+        return
+    for clue in content.clues.values():
+        where: str = f"{CLUES_FILE}, {clue.id}"
+        current: ClueSpec = clue
+        seen: set[str] = {clue.id}
+        while current.id not in proving:
+            if current.led_to is None:
+                raise ContentError(
+                    f"{where}: proves nothing (no council step or report answer has it in its "
+                    "proof); give it a `led_to`, the clue it leads to."
+                )
+            if current.led_to not in content.clues:
+                raise ContentError(f"{where}: `led_to` names unknown clue {current.led_to!r}.")
+            if current.led_to in seen:
+                raise ContentError(f"{where}: `led_to` goes round in a circle.")
+            seen.add(current.led_to)
+            current = content.clues[current.led_to]
 
 
 def _check_connection_ideas(content: Content) -> None:

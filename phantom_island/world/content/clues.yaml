@@ -19,6 +19,10 @@
 # Each clue has:
 #   title    a few words, shown in the journal and when the clue is found again
 #   journal  the line written into the journal
+#   led_to   only for a clue that proves nothing itself: the clue it leads to. Once a council
+#            step or a report answer is proved, the journal moves its clues down, dimmed,
+#            as used (playtest 2026-11-28), and a clue with `led_to` goes with the clue it
+#            leads to. The content check makes sure every clue is used in the end.
 #
 # The task (optional) stands at the top of the journal once the expedition has been given
 # it, so players can always look up what the expedition is for (DECISIONS.md, 28 and 33).
@@ -48,13 +52,15 @@ clues:
   C1:
     title: The Halcyon's compass
     journal: >
-      Silas Crane is selling a brass compass engraved HALCYON in the Market. Something of
-      the ship survived.
+      Silas Crane is selling a brass compass engraved HALCYON in the Market: you have seen
+      it with your own eyes. Something of the ship survived.
+    led_to: C2
   C2:
     title: Coral in the hinge
     journal: >
       There is coral grown into the compass hinge. Coral only grows under the sea: the
       compass lay in seawater for years, not on a beach as Crane says.
+    led_to: C3
   C3:
     title: Fishermen from the west
     journal: >

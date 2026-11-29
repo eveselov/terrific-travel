@@ -421,7 +421,9 @@ positions:
     ashore: beach
     deck: >
       The ship lies at anchor in a calm lagoon. A green island rises in front of you, with
-      a white beach and palm trees along the shore. The Good Hope's timbers creak: "Take the
+      a white beach and palm trees along the shore. The Good Hope's timbers creak: "An island,
+      Captain! But is it the Halcyon's island? We only worked out the longitude, so prove it
+      first: compare its coastline with the Halcyon's chart, from somewhere high enough to see it all. Take the
       guides from the chart house ashore, Captain (|wget guides|n). With a guide in your hands, you'll see
       more in what you look at. And when you've seen enough, come back aboard and call a
       |wcouncil|n: we'll put the Society's answers together."

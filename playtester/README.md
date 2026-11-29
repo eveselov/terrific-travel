@@ -12,6 +12,8 @@ reset it. It's not a replacement for kids: it is more patient and more obedient 
 real 12-year-old, and it knows how text games usually work. Use it to find dead ends,
 unclear hints, texts too long to read and false leads before the kids play.
 
+It is not a **test automation** tool, it is artificial **usability study** participant.
+
 ## Setup
 
 1. An Anthropic API key, from <https://platform.claude.com> (API keys). The API is billed
@@ -84,7 +86,7 @@ the Phantom Island runs of 2026-11-25 and 26 showed:
 | Model | How it plays | Use it for |
 |---|---|---|
 | **Sonnet 5.5** | Keeps useful notes, follows hints and the game's lines, reasons through the councils. Lena finished twice: 192 turns, then 144 after the fixes it pointed to. About 1 cent a turn ($1.40 for the 144-turn run). | The usual check: can an aiKid get through, and where does it slow down? A good default. |
-| **Haiku 5.5** | Reasons well over a single screen, but goes round in circles: asks the same people the same things, reads past grey lines, forgets the way between places. It never finished (four runs), and gave up where the next step wasn't spelled out. About $0.10 a run. | A stress test of the signposting: where Haiku gets stuck, a tired or hurried aiKid may too. Cheap enough to run after every change. |
+| **Haiku 5.5** | Reasons well over a single screen, but goes round in circles: asks the same people the same things, reads past grey lines, forgets the way between places. It never finished (four runs), and gave up where the next step wasn't spelled out. About $0.10 a run. | A stress test of the signposting: where Haiku gets stuck, a tired or hurried real kid may too. Cheap enough to run after every change. |
 | **Opus 5.5** (default) | The strongest player: uses hints and moves on. Max finished on it. The most expensive. | When a Sonnet run leaves it unclear whether a problem is the game's or the player's. |
 | **Local Qwen3** | 0.6B types nonsense; 1.7B plays sensibly but very slowly here. | Trying the playtester itself, at no cost (below). |
 

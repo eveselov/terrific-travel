@@ -48,9 +48,6 @@ limbo:
     trader in the port began selling a brass compass with one word engraved on it: HALCYON.
 
 
-    Type |wbegin|n to start, or read on first. Stuck at any time? Type |whint|n.
-
-
     Now the Society sends an expedition, and you lead it, as captain of its ship. She carries the tools of two sciences: the navigator's
     sextant, clock and charts, which read the sun, the stars and the sea, and the naturalist's
     books, which read plants, animals, birds and the land. Your job: find out what really
@@ -64,6 +61,9 @@ limbo:
 
     When you know what happened, and can prove it, send your |wreport|n to the Society. You
     can try it at any time.
+
+
+    Type |wbegin|n to start. Stuck at any time? Type |whint|n.
   exits:
     begin: {to: office, aliases: [start]}
 
@@ -391,17 +391,17 @@ hilltop:
   desc: >
     From the top of the hill you can see the whole island: the lagoon in the east, the
     reef in the west, and the open ocean all around. The |wcoastline|n is spread out below
-    you like a map. South of the forest, thin smoke rises from a clearing among the trees:
+    you like a map. South of the forest, thin |wsmoke|n rises from a clearing among the trees:
     huts, and cooking fires. People live here.
   exits:
     south: forest
   details:
     smoke:
       image: /static/phantom_island/pictures/hilltop_smoke.svg
-      aliases: [clearing, huts, fires, cooking fires, people]
+      aliases: [clearing, huts, fires, cooking fires, people, village]
       desc: >
         Thin smoke rising from a clearing south of the forest. You can make out the roofs of
-        huts. The forest path should lead down that way.
+        huts: a village. From the Forest Path, a path should lead south, down to it.
     ocean:
       image: /static/phantom_island/pictures/hilltop_ocean.svg
       aliases: [sea, open ocean, lagoon]
@@ -427,7 +427,8 @@ hilltop:
           clue: C10
           text: >
             You unroll the Halcyon's chart and hold it up against the view. The lagoon, the
-            reef, the hook of the cove: [[it is the same island, line for line]].
+            reef, the hook of the cove: [[it is the same island, line for line. The Halcyon
+            was here and charted this very island, only she put it in the wrong place]].
 
 cove:
   image: /static/phantom_island/pictures/place_cove.svg

@@ -554,6 +554,20 @@ characters:
           "Respect is shown, not said. Ask about the people who live here, not only about
           what you came for. And be kind to our children: Tui is watching you, and so am
           I."
+        meanwhile:  # what is still to do, as in `halcyon` (playtest 2026-11-28)
+          - needs: [respect_ama]
+            reply: >
+              "You asked about my people: that was respect. Now be kind to our children: Tui
+              wants to sing you her song (|wask tui about song|n)."
+          - needs: [respect_tui]
+            reply: >
+              "You listened to Tui's whole song: that was kind. Now ask about us, about my
+              |wvillage|n, before you ask about strangers."
+        truth:
+          needs: [respect_ama, respect_tui]
+          reply: >
+            "You have shown it twice: you asked about my people, and you listened to our
+            child. Now ask me what you came for: the |wHalcyon|n."
       self:
         hidden: true
         stance: truth
