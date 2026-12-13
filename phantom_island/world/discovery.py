@@ -39,6 +39,8 @@ from world.content import (
 )
 from world.expedition import current_position, get_expedition
 from world.focus import render_focus_html
+from world.links import Meaning, about_thing, linked, short_name
+from world.links import look_at as look_at_word
 from world.notebook import learn
 from world.places import all_things, place_id_of
 
@@ -104,13 +106,22 @@ def nothing_more(caller: Any, text: str) -> str | None:
 
 
 def show_look(
-    caller: Any, look: LookSpec, close: bool, title: str, image: str | None = None
+    caller: Any,
+    look: LookSpec,
+    close: bool,
+    title: str,
+    image: str | None = None,
+    thing: str | None = None,
 ) -> None:
     """
     Show a detail or thing to the caller, and write any clue it reveals into the journal.
     The Focus pane shows its picture, or a card with its `title` (DECISIONS.md, 16: whatever
     is being examined), until the caller looks around or moves on.
+
+    A click on a white word in a detail looks at it; in a thing (`thing` is its short name),
+    a white verb acts on the thing (`You can |wread|n it`: `read chronometer`).
     """
+    meaning: Meaning = about_thing(thing) if thing is not None else look_at_word
     first: Reveal = look.close if close and look.close is not None else look.desc
     carried: set[str] = carried_ids(caller)
     things: dict[str, ThingSpec] = load_content().things
@@ -122,7 +133,7 @@ def show_look(
         for thing_id, extra in look.extras.items()
         if thing_id in carried
     )
-    caller.msg("\n\n".join(show_marks(reveal.text) for reveal, _ in shown))
+    caller.msg("\n\n".join(linked(show_marks(reveal.text), meaning) for reveal, _ in shown))
     picture: str | None = image if image is not None else look.image
     caller.msg(focus=render_focus_html(title[:1].upper() + title[1:], picture))
     found: set[str] = set()
@@ -150,7 +161,10 @@ def look_at(caller: Any, text: str, close: bool = False) -> bool:
         if names_whole(text, detail.words) and not names_whole(text, thing.spec.look.words):
             thing = None
     if thing is not None and thing.spec is not None:
-        show_look(caller, thing.spec.look, close, thing.spec.name, thing.spec.image)
+        spec: ThingSpec = thing.spec
+        show_look(
+            caller, spec.look, close, spec.name, spec.image, short_name(spec.name, spec.aliases)
+        )
         return True
     if detail is not None:
         show_look(caller, detail, close, detail.id)

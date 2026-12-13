@@ -15,6 +15,7 @@ from evennia.objects.objects import DefaultCharacter
 from world import recorder
 from world.discovery import notice_surroundings, return_things_home
 from world.focus import render_focus_html
+from world.links import linked
 from world.maps import render_no_map_html
 
 from .objects import ObjectParent
@@ -53,7 +54,11 @@ class Character(ObjectParent, DefaultCharacter):
         the `pi-other` class, so the web client shows it as their turn; the first message of
         each of their turns (each line they type, counted in server/conf/inputfuncs.py) also
         gets `pi-turn`, where the divider goes. Telnet ignores both.
+
+        White words that are whole commands (`|wexamine compass|n`) become links the web
+        client can click; texts that know more (rooms, replies) have linked theirs already.
         """
+        text = _with_links(text)
         sender: Any = self._other_player(from_obj)
         if text is not None and sender is not None:
             body: Any = text
@@ -122,6 +127,15 @@ class Character(ObjectParent, DefaultCharacter):
             returned: list[Any] = return_things_home(self)
             if returned:
                 self.db.put_back = [[str(thing.key), str(thing.home.key)] for thing in returned]
+
+
+def _with_links(text: Any) -> Any:
+    """A message's text (a string, or a `(text, options)` tuple) with its commands linked."""
+    if isinstance(text, str):
+        return linked(text)
+    if isinstance(text, tuple) and text and isinstance(text[0], str):
+        return (linked(text[0]), *text[1:])
+    return text
 
 
 def put_back_text(put_back: list[Any]) -> str:

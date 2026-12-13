@@ -5,6 +5,7 @@ talking to the characters.
 Run from the game directory with `uv run evennia test --settings settings.py .`
 """
 
+import re
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
@@ -13,8 +14,10 @@ from typing import Any
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
+import yaml
 from evennia.commands.default.help import CmdHelp
 from evennia.objects.objects import DefaultCharacter
+from evennia.utils.ansi import strip_mxp
 from evennia.utils.create import create_object
 from evennia.utils.test_resources import EvenniaTest
 
@@ -59,6 +62,7 @@ from world.conversation import ask, listeners
 from world.discovery import return_stray_things, return_things_home
 from world.expedition import current_position, get_expedition
 from world.focus import render_focus_html
+from world.links import Meaning, about_thing, ask_about, linked, look_at, short_name
 from world.maps import SHIP_LABEL, MapPlace, MapView, render_map_html
 from world.paths import hidden_places
 from world.places import (
@@ -107,14 +111,17 @@ def sent(mock_msg: MagicMock, cmdname: str) -> list[Any]:
 
 
 def texts(mock_msg: MagicMock) -> str:
-    """Everything sent as plain text to a mocked msg method, joined."""
+    """
+    Everything sent as plain text to a mocked msg method, joined, with the clickable links
+    taken out (white words stay white): TestLinks checks those.
+    """
     parts: list[str] = []
     for call in mock_msg.call_args_list:
         text: Any = call.args[0] if call.args else call.kwargs.get("text")
         if isinstance(text, tuple):
             text = text[0]
         if text is not None:
-            parts.append(str(text))
+            parts.append(strip_mxp(str(text)))
     return "\n".join(parts)
 
 
@@ -3048,3 +3055,154 @@ class TestTheWayThere(DiscoveryTest):
         self.assertIn("Command 'setdes' is not available.", heard)
         self.assertNotIn("setdesc", heard.replace("'setdes'", ""))
         self.assertIn('"look"', self.do(player, "lookk"))
+
+
+LINK: re.Pattern[str] = re.compile(r"\|lc(.*?)\|lt(.*?)\|le", re.DOTALL)
+
+
+def link_commands(text: str) -> list[str]:
+    """The commands a text's links send, in order."""
+    return [command for command, _ in LINK.findall(text)]
+
+
+class TestLinks(TestCase):
+    """Clickable white words (world/links.py), without a database."""
+
+    def test_a_whole_command_is_a_link_to_itself(self) -> None:
+        text: str = "Look closer (|wexamine compass|n), or go |wnortheast|n, then |wreport 1 a|n."
+        self.assertEqual(
+            link_commands(linked(text)), ["examine compass", "northeast", "report 1 a"]
+        )
+        self.assertIn("|lcexamine compass|lt|wexamine compass|n|le", linked(text))
+
+    def test_what_is_no_whole_command_stays_plain(self) -> None:
+        for text in (
+            "|wYour notebook|n",
+            "|wMap: The Port|n",
+            "You can |wread|n it.",
+            "|wask <someone> about <something>|n",
+            "Give the order as a position, |wsail to|n a latitude and a longitude.",
+            "|wLatitude.|n",
+        ):
+            self.assertEqual(linked(text), text, text)
+
+    def test_a_folded_command_is_one_command(self) -> None:
+        self.assertEqual(
+            link_commands(linked("|wask hope\n about birds|n")), ["ask hope about birds"]
+        )
+
+    def test_links_are_not_linked_twice(self) -> None:
+        once: str = linked("The |wbeams|n.", look_at)
+        self.assertEqual(linked(once, look_at), once)
+        self.assertEqual(linked(once), once)
+
+    def test_in_a_place_a_white_word_is_looked_at(self) -> None:
+        text: str = "Dark, heavy |wbeams|n. Type |whint|n."
+        self.assertEqual(link_commands(linked(text, look_at)), ["look beams", "hint"])
+
+    def test_in_a_thing_a_white_verb_acts_on_it(self) -> None:
+        text: str = "You can |wread|n it, |wexamine|n it, or |wget|n it. Try |wuse sextant|n."
+        self.assertEqual(
+            link_commands(linked(text, about_thing("chart"))),
+            ["read chart", "examine chart", "get chart", "use sextant"],
+        )
+
+    def test_in_a_reply_a_topic_is_asked_about(self) -> None:
+        meaning: Meaning = ask_about("hope", lambda word: word in ("birds", "report"))
+        text: str = "The |wbirds|n: |wask hope about birds|n. Your |wreport|n, then |wjournal|n."
+        self.assertEqual(
+            link_commands(linked(text, meaning)),
+            ["ask hope about birds", "ask hope about birds", "ask hope about report", "journal"],
+        )
+
+    def test_clicks_use_the_names_players_learn(self) -> None:
+        content: Content = read_content()
+        names: dict[str, str] = {
+            spec.id: short_name(spec.name, spec.aliases) for spec in content.characters.values()
+        }
+        self.assertEqual(names["ship"], "hope")
+        self.assertEqual(names["tui"], "tui")
+        self.assertEqual(names["fairweather"], "fairweather")
+        for spec in content.characters.values():
+            self.assertIn(names[spec.id], spec.words, spec.id)
+        things: dict[str, str] = {
+            spec.id: short_name(spec.name, spec.aliases) for spec in content.things.values()
+        }
+        self.assertEqual(things["chart"], "chart")
+        self.assertEqual(things["plant_guide"], "plant guide")
+
+
+class TestClickableWords(DiscoveryTest):
+    """White words become links that send what a player would type, and the commands work."""
+
+    def test_every_white_word_in_a_place_can_be_looked_at(self) -> None:
+        for place_id, room in self.rooms.items():
+            if room.ship_kind is not None:
+                continue
+            self.at(self.char1, place_id)
+            for command in link_commands(room.get_display_desc(self.char1)):
+                if not command.startswith("look "):
+                    continue
+                heard: str = self.do(self.char1, command)
+                self.assertNotIn("Could not find", heard, f"{place_id}: {command}")
+                self.assertNotIn("no more to it", heard, f"{place_id}: {command}")
+
+    def test_a_thing_says_what_to_do_with_it(self) -> None:
+        self.at(self.char1, "deck")
+        with patch.object(self.char1, "msg") as mock_msg:
+            self.char1.execute_cmd("look chart")
+        shown: str = str(mock_msg.call_args_list[0].args[0])
+        self.assertEqual(link_commands(shown)[:3], ["read chart", "examine chart", "get chart"])
+        self.assertIn("Beside it", self.do(self.char1, "read chart"))
+
+    def test_a_reply_asks_about_its_topics(self) -> None:
+        self.at(self.char1, "office")
+        with patch.object(self.char1, "msg") as mock_msg:
+            self.char1.execute_cmd("ask fairweather")
+        heard: str = "\n".join(
+            str(call.args[0] if call.args else call.kwargs.get("text"))
+            for call in mock_msg.call_args_list
+        )
+        self.assertIn("|lcask fairweather about mission|lt|wmission|n|le", heard)
+        self.assertNotIn("Usage", self.do(self.char1, "ask fairweather about mission"))
+
+    def test_every_white_word_in_a_council_can_be_looked_at(self) -> None:
+        def strings(data: Any) -> list[str]:
+            if isinstance(data, str):
+                return [data]
+            values: list[Any] = list(data.values()) if isinstance(data, dict) else data
+            return [
+                text
+                for value in values
+                if isinstance(value, (dict, list, str))
+                for text in strings(value)
+            ]
+
+        councils: dict[str, Any] = yaml.safe_load(
+            (CONTENT_DIR / COUNCILS_FILE).read_text(encoding="utf-8")
+        )["councils"]
+        looked: set[str] = set()
+        for council_id, council in councils.items():
+            self.ship_at(council["at"])
+            self.at(self.char1, "deck")
+            for text in strings(council):
+                for command in link_commands(linked(text, look_at)):
+                    if not command.startswith("look "):
+                        continue
+                    looked.add(command)
+                    heard: str = self.do(self.char1, command)
+                    for failed in ("Could not find", "no more to it", "isn't here"):
+                        self.assertNotIn(failed, heard, f"{council_id}: {command}")
+        self.assertLessEqual({"look sky", "look sextant"}, looked)
+
+    def test_every_message_links_its_commands(self) -> None:
+        with patch.object(DefaultCharacter, "msg") as sent:
+            self.char1.msg("Stuck? Type |whint|n.")
+            self.char1.msg(text=("Then |wjournal|n.", {"type": "look"}))
+        self.assertEqual(
+            sent.call_args_list[0].kwargs["text"], "Stuck? Type |lchint|lt|whint|n|le."
+        )
+        self.assertEqual(
+            sent.call_args_list[1].kwargs["text"],
+            ("Then |lcjournal|lt|wjournal|n|le.", {"type": "look"}),
+        )

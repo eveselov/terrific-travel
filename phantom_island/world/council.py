@@ -44,6 +44,7 @@ from world.content import (
     load_content,
 )
 from world.expedition import connected_characters, get_expedition
+from world.links import linked, look_at
 from world.notices import quiet
 from world.report import proved_by, signing_command
 from world.ship import way_aboard
@@ -246,11 +247,14 @@ def summary_text(spec: CouncilSpec) -> str:
 
 
 def _tell_room(caller: Any, text: str) -> None:
-    """Everyone in the caller's room is at the council."""
+    """
+    Everyone in the caller's room is at the council. It is held aboard, so a white word the
+    crew name (`our |wsextant|n`, `the |wsky|n`) is something to look at, and a click says so.
+    """
     location: Any = caller.location
     others: list[Any] = list(location.contents_get(content_type="character"))
     for character in dict.fromkeys([caller, *others]):
-        character.msg(text, from_obj=caller)
+        character.msg(linked(text, look_at), from_obj=caller)
 
 
 def council(caller: Any, args: str) -> None:

@@ -80,3 +80,17 @@
     margin-top: 0.4em;
     padding-top: 0.2em;
 }
+
+/*
+ * Clickable white words (world/links.py): Evennia draws each as an <a id="mxplink">, which
+ * sends its command when clicked. It keeps the look of the white word it was; the underline
+ * and the pointer show only under the mouse.
+ */
+#mxplink {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#mxplink:hover {
+    text-decoration: underline;
+}

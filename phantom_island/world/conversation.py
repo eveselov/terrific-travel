@@ -41,6 +41,7 @@ from world.content import (
 )
 from world.discovery import find_thing_at_hand, location_details
 from world.expedition import current_position, get_expedition
+from world.links import Meaning, ask_about, link, linked, short_name
 from world.notebook import learn
 
 ABOUT: str = "about"
@@ -136,11 +137,22 @@ def named(spec: CharacterSpec) -> str:
 def speech(spec: CharacterSpec, text: str) -> str:
     """
     A line from a character: `Old Barnaby says: "..."`, or the text itself if it narrates.
-    A clue's fact in it, marked `[[...]]`, is shown in yellow.
+    A clue's fact in it, marked `[[...]]`, is shown in yellow. A click on one of their topics
+    in white asks them about it.
     """
     if text.startswith('"'):
         text = f"{named(spec)} says: {text}"
-    return show_marks(text)
+    return linked(show_marks(text), _speaking(spec))
+
+
+def _asked(spec: CharacterSpec) -> str:
+    """The name a click asks this character by: `ask fairweather`, `ask hope`, `ask tui`."""
+    return short_name(spec.name, spec.aliases)
+
+
+def _speaking(spec: CharacterSpec) -> Meaning:
+    """What a white word means in this character's text: one of their topics, or a command."""
+    return ask_about(_asked(spec), lambda word: spec.topic(word) is not None)
 
 
 def _current(topic: TopicSpec) -> tuple[str, Reveal]:
@@ -217,7 +229,8 @@ def what_is_left(caller: Any, spec: CharacterSpec) -> str:
     offered: list[TopicSpec] = _offered(caller, spec)
     left: list[TopicSpec] = [topic for topic in offered if not _heard(caller, spec, topic)]
     if left:
-        return "Still to ask about: " + ", ".join(f"|w{topic.id}|n" for topic in left) + "."
+        listed: str = ", ".join(f"|w{topic.id}|n" for topic in left)
+        return linked(f"Still to ask about: {listed}.", _speaking(spec))
     expedition: Any = get_expedition()
     hiding: bool = any(
         topic.truth is not None and not expedition.met(topic.truth.needs) for topic in offered
@@ -258,9 +271,10 @@ def suggestions(spec: CharacterSpec) -> str:
     if not offered or not spec.aboard:
         return ""
     topics: str = ", ".join(f"|w{topic_id}|n" for topic_id in offered)
-    return (
+    return linked(
         f"You could ask {spec.name} about: {topics}. "
-        f"(For example: |wask {spec.aliases[0] if spec.aliases else spec.id} about {offered[0]}|n)"
+        f"(For example: |wask {spec.aliases[0] if spec.aliases else spec.id} about {offered[0]}|n)",
+        _speaking(spec),
     )
 
 
@@ -283,7 +297,9 @@ def _who_is_here(caller: Any) -> str:
     ]
     if not here:
         return "There is nobody here to talk to."
-    names: str = ", ".join(f"|w{listener.spec.name}|n" for listener in here)
+    names: str = ", ".join(
+        link(f"ask {_asked(listener.spec)}", f"|w{listener.spec.name}|n") for listener in here
+    )
     return f"You can talk to: {names}."
 
 
@@ -357,11 +373,11 @@ def _look_hint(caller: Any, text: str) -> str:
     return f"(To look at it: |wlook {normalise_words(text)}|n)"
 
 
-def _one_at_a_time(rest: list[TopicSpec]) -> str:
+def _one_at_a_time(spec: CharacterSpec, rest: list[TopicSpec]) -> str:
     """The note after answering the first of several topics asked at once."""
     names: list[str] = [f"|w{topic.id}|n" for topic in rest]
     listed: str = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-    return f"(One thing at a time: you can ask about {listed} next.)"
+    return linked(f"(One thing at a time: you can ask about {listed} next.)", _speaking(spec))
 
 
 def _say_to_room(caller: Any, mine: str, theirs: str, reply: str) -> None:
@@ -564,7 +580,7 @@ def ask(caller: Any, text: str) -> TopicSpec | None:
     if waiting is not None:
         caller.msg(notices.quiet(waiting))
     if rest:
-        caller.msg(_one_at_a_time(rest))
+        caller.msg(_one_at_a_time(spec, rest))
     with notices.together():
         for flag in (topic.sets, said.sets):
             if flag is not None:

@@ -61,6 +61,14 @@ Two colours carry meaning (DECISIONS.md, 20). Never use them for decoration.
   content check enforces it, and also that every topic can be found: in `suggest`, white in
   one of the character's own texts, or marked `hidden: true` (a surprise for whoever thinks
   of asking, like the Good Hope's name).
+- **White words can be clicked** in the web client (2026-12-12, `world/links.py`): the game
+  sends the command a player would type. In a place's description or a detail that is
+  `look <word>`; in what a character says, `ask <them> about <word>`; in a thing's
+  description a verb alone (`You can |wread|n it`) means `read <the thing>`; a whole command
+  sends itself. In a council, held on the Deck, a white word is looked at too (`look sky`),
+  so it must be something there. Nothing to add in the YAML. A white word whose meaning isn't
+  certain (a bare noun in a thing) stays plain white, so write the whole command if a click
+  should work there.
 - **Plain still answers** (playtest 2026-11-22): anything a description names, white or not,
   can be looked at. Give it a short detail in `details` (aliases for the other words that
   name it), a line or two of flavour or of real knowledge, never a clue nobody points to.

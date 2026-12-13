@@ -21,6 +21,7 @@ from world.clues import show_marks
 from world.content import PositionSpec, load_content
 from world.expedition import current_position
 from world.focus import render_focus_html
+from world.links import linked, look_at
 from world.maps import (
     MapLocation,
     MapView,
@@ -98,11 +99,13 @@ class Room(ObjectParent, DefaultRoom):
 
         Paragraphs are separated with Evennia's `|/` line break: `format_appearance` squeezes
         blank lines out of the text, but `|/` only becomes a line break after that.
+
+        A white word here is something to look at, and a click on it says so: `look beams`.
         """
         desc: str = super().get_display_desc(looker, **kwargs)
         extra: str = self.situation_text()
         text: str = self.join_desc(desc, extra) if extra else desc
-        return text.replace("\n\n", "\n|/")
+        return linked(text.replace("\n\n", "\n|/"), look_at)
 
     def join_desc(self, desc: str, extra: str) -> str:
         """The room's own description, then what depends on the ship's position."""
