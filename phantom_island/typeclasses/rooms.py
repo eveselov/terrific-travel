@@ -16,12 +16,13 @@ The rooms are built from the content files by `world/builder.py`, not by hand.
 from typing import TYPE_CHECKING, Any
 
 from evennia.objects.objects import DefaultRoom
+from evennia.utils.utils import iter_to_str
 
 from world.clues import show_marks
-from world.content import PositionSpec, load_content
+from world.content import CharacterSpec, PositionSpec, load_content
 from world.expedition import current_position
 from world.focus import render_focus_html
-from world.links import linked, look_at
+from world.links import link, linked, look_at, short_name
 from world.maps import (
     MapLocation,
     MapView,
@@ -34,6 +35,7 @@ from world.maps import (
 )
 from world.places import place_id_of
 
+from .inhabitants import Inhabitant
 from .objects import ObjectParent
 
 if TYPE_CHECKING:
@@ -110,6 +112,40 @@ class Room(ObjectParent, DefaultRoom):
     def join_desc(self, desc: str, extra: str) -> str:
         """The room's own description, then what depends on the ship's position."""
         return f"{desc}\n\n{extra}"
+
+    def get_display_exits(self, looker: Any, **kwargs: Any) -> str:
+        """
+        `Exits: northwest, northeast, and aboard`, each white and clickable (Vincent's idea,
+        2026-12-12), as the game writes exits elsewhere (`go`).
+        """
+        exits: list[Any] = self.filter_visible(
+            self.contents_get(content_type="exit"), looker, **kwargs
+        )
+        names: list[str] = [
+            link(str(exit_obj.key), f"|w{exit_obj.get_display_name(looker, **kwargs)}|n")
+            for exit_obj in exits
+        ]
+        return f"|wExits:|n {iter_to_str(names, endsep=', and')}" if names else ""
+
+    def get_display_characters(self, looker: Any, **kwargs: Any) -> str:
+        """
+        `Characters: Elder Ama and Tui`: those who can be talked to are white, and a click
+        greets them (`ask ama`). The crew while `crew_talk` is off, and other players, stay
+        plain: a click on them would lead nowhere (CLAUDE.md, design rule 1).
+        """
+        characters: list[Any] = self.filter_visible(
+            self.contents_get(content_type="character"), looker, **kwargs
+        )
+        names: list[str] = []
+        for character in characters:
+            name: str = character.get_display_name(looker, **kwargs)
+            spec: CharacterSpec | None = (
+                character.spec if isinstance(character, Inhabitant) else None
+            )
+            if spec is not None and (not spec.crew or load_content().crew_talk):
+                name = link(f"ask {short_name(spec.name, spec.aliases)}", f"|w{name}|n")
+            names.append(name)
+        return f"|wCharacters:|n {iter_to_str(names, endsep=', and')}" if names else ""
 
     def send_visuals(self, viewer: "Character") -> None:
         """

@@ -66,7 +66,9 @@ Two colours carry meaning (DECISIONS.md, 20). Never use them for decoration.
   `look <word>`; in what a character says, `ask <them> about <word>`; in a thing's
   description a verb alone (`You can |wread|n it`) means `read <the thing>`; a whole command
   sends itself. In a council, held on the Deck, a white word is looked at too (`look sky`),
-  so it must be something there. Nothing to add in the YAML. A white word whose meaning isn't
+  so it must be something there. Under a room, the exits are white and clickable, and so are
+  the people who can be talked to (`ask ama`); the crew stay plain while `crew_talk` is off.
+  Nothing to add in the YAML. A white word whose meaning isn't
   certain (a bare noun in a thing) stays plain white, so write the whole command if a click
   should work there.
 - **Plain still answers** (playtest 2026-11-22): anything a description names, white or not,

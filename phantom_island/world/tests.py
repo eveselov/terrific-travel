@@ -3195,6 +3195,29 @@ class TestClickableWords(DiscoveryTest):
                         self.assertNotIn(failed, heard, f"{council_id}: {command}")
         self.assertLessEqual({"look sky", "look sextant"}, looked)
 
+    def test_every_exit_in_a_place_can_be_clicked(self) -> None:
+        for place_id, room in self.rooms.items():
+            self.at(self.char1, place_id)
+            for command in link_commands(room.get_display_exits(self.char1)):
+                self.at(self.char1, place_id)
+                self.do(self.char1, command)
+                self.assertNotEqual(self.char1.location, room, f"{place_id}: {command}")
+
+    def test_people_to_talk_to_are_greeted_with_a_click(self) -> None:
+        self.at(self.char1, "quay")
+        self.at(self.char2, "quay")
+        listed: str = self.rooms["quay"].get_display_characters(self.char1)
+        self.assertEqual(link_commands(listed), ["ask barnaby"])
+        self.assertIn("|w", listed.split("|le")[0])
+        self.assertIn("You greet Old Barnaby.", self.do(self.char1, "ask barnaby"))
+
+    def test_the_crew_stay_plain_while_they_dont_talk(self) -> None:
+        self.at(self.char1, "deck")
+        listed: str = self.rooms["deck"].get_display_characters(self.char1)
+        self.assertIn("Mr. Rowe", listed)
+        self.assertEqual(link_commands(listed), [])
+        self.assertNotIn("|wMr. Rowe", listed)
+
     def test_every_message_links_its_commands(self) -> None:
         with patch.object(DefaultCharacter, "msg") as sent:
             self.char1.msg("Stuck? Type |whint|n.")
