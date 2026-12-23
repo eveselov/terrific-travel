@@ -537,6 +537,7 @@ def ask(caller: Any, text: str) -> TopicSpec | None:
         caller.msg(speech(spec, spec.busy or f"{spec.name} is busy."))
         return None
     caller.ndb.last_asked = spec.id
+    caller.ndb.spoke_with = spec.name  # for the caller's observer (commands/talk.py)
     asker: str = caller.get_display_name(caller)
     if not what:
         lines: str = "\n".join(

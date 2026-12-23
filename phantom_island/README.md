@@ -254,6 +254,7 @@ The choices, the proof each answer needs, and the epilogue are in
 | Map and Focus panes, `map` command | `world/maps.py`, `world/focus.py`, `commands/explore.py` |
 | Focus pictures | `web/static/phantom_island/pictures/`; details, places and the Deck's views are drawn by `tools/draw_pictures.py` (characters and things by hand) |
 | Characters and `ask` | `world/content/characters.yaml`, `typeclasses/inhabitants.py`, `world/conversation.py`, `commands/talk.py` |
+| Observers (`observer`, `tell`): AI for fun, outside the mystery (DECISIONS.md, 42) | `observers/` (its README is for the kids), `commands/observe.py`, `OBSERVER_MIND` in `server/conf/settings.py` |
 | Web client | `web/templates/webclient/webclient.html`, `web/static/webclient/js/plugins/`, `web/static/phantom_island/` (pane styles, map pictures) |
 
 When you change `panes.css` or `panes.js`, bump `ASSET_VERSION` in `webclient.html`; otherwise

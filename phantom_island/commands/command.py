@@ -12,8 +12,9 @@ from evennia.commands.default.muxcommand import MuxCommand as BaseMuxCommand
 
 # from evennia import default_cmds
 
-# Commands every player can use, but which have no place in a recorded scenario.
-NOT_RECORDED: frozenset[str] = frozenset({"help"})
+# Commands every player can use, but which have no place in a recorded scenario (and
+# aren't play on the clock for pushed hints: talking to an observer, say).
+NOT_RECORDED: frozenset[str] = frozenset({"help", "observer", "tell"})
 
 
 class Recorded:

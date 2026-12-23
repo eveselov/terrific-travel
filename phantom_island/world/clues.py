@@ -12,6 +12,7 @@ player is told about it.
 
 from typing import Any
 
+from observers.watch import observe
 from typeclasses.scripts import JournalEntry
 from world import notices, recorder
 from world.content import (
@@ -93,6 +94,7 @@ def discover(clue_id: str, finder: Any, source: str | None = None) -> bool:
         if not character.attributes.get(READ_JOURNAL, False):
             line += f" Type |w{JOURNAL}|n to read it."
         notices.tell(character, line)
+    observe(finder, "found")
     return True
 
 

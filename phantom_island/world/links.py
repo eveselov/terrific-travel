@@ -24,7 +24,7 @@ _LINK_OR_WHITE: re.Pattern[str] = re.compile(r"(\|lc.*?\|le)|\|w(.+?)\|n", re.DO
 _TYPED: re.Pattern[str] = re.compile(r"[a-z0-9' -]+")
 # Words that are a whole command on their own, besides those in COMMAND_WORDS: the exits.
 _OWN_COMMANDS: frozenset[str] = frozenset(
-    {*DIRECTION_ALIASES, "begin", "start", "inventory", "say"}
+    {*DIRECTION_ALIASES, "begin", "start", "inventory", "say", "observer"}
 )
 # Commands that need an object: alone (`You can |wread|n it`) they are no command yet.
 NEEDS_OBJECT: frozenset[str] = frozenset("read examine x use get take drop ask go say".split())

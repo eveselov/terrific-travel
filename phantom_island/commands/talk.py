@@ -1,5 +1,8 @@
 """Commands for talking to the characters of the story."""
 
+from typing import Any
+
+from observers.watch import observe
 from world.conversation import ask
 
 from .command import Command
@@ -35,7 +38,7 @@ class CmdAsk(Command):
     help_category = "General"
 
     def func(self) -> None:
-        ask(self.caller, self.args)
+        ask_and_observe(self.caller, self.args)
 
 
 class CmdTalk(Command):
@@ -59,4 +62,12 @@ class CmdTalk(Command):
         words: list[str] = self.args.split()
         if words and words[0].lower() in ("to", "with"):
             words = words[1:]
-        ask(self.caller, " ".join(words))
+        ask_and_observe(self.caller, " ".join(words))
+
+
+def ask_and_observe(caller: Any, text: str) -> None:
+    """Ask, then let the caller's observer, if any, comment on whoever they spoke to."""
+    caller.ndb.spoke_with = None
+    ask(caller, text)
+    if caller.ndb.spoke_with:
+        observe(caller, "ask", who=str(caller.ndb.spoke_with))

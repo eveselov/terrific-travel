@@ -53,16 +53,26 @@ as argument.
 
 from typing import Any
 
+from django.conf import settings
 from evennia.server import inputfuncs as _evennia_inputfuncs
+
+from observers.watch import typed_something
+
+# What the web client sends every few minutes to keep the connection open: not a turn.
+_IDLE: frozenset[str] = frozenset({str(settings.IDLE_COMMAND), "idle"})
 
 
 def text(session: Any, *args: Any, **kwargs: Any) -> None:
     """
     Evennia's own text input, after counting the line as a new turn of the player who typed
     it. The count lets the other players' web clients start a new "their turn" block at
-    each command they type (see `Character.msg` in typeclasses/characters.py).
+    each command they type (see `Character.msg` in typeclasses/characters.py), and their
+    observers notice a pause after it (observers/watch.py). The web client's keep-alive
+    `idle` isn't a turn.
     """
     puppet: Any = session.puppet
-    if puppet is not None:
+    line: str = str(args[0]).strip() if args else ""
+    if puppet is not None and line not in _IDLE:
         puppet.ndb.turn = (puppet.ndb.turn or 0) + 1
+        typed_something(puppet)
     _evennia_inputfuncs.text(session, *args, **kwargs)

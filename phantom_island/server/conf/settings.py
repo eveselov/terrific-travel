@@ -47,6 +47,12 @@ AMP_PORT = 4016  # internal Portal <-> Server link
 # scenario recorder sees them too (`record`, world/recorder.py).
 COMMAND_DEFAULT_CLASS = "commands.command.MuxCommand"
 
+# Who thinks up the observers' lines (observers/minds.py), unless a persona file says:
+# "local" (Qwen3 0.6B on this computer), "local:1.7b", "claude" (the Claude API, needs
+# `ant auth login` or ANTHROPIC_API_KEY), "claude:<model id>", or "scripted" (no AI:
+# only the ready-made lines in the persona files).
+OBSERVER_MIND = "local"
+
 
 ######################################################################
 # Settings given in secret_settings.py override those in this file.

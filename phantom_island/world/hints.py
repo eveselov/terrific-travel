@@ -23,6 +23,7 @@ hints are about it too, from the first situation whose `missing` holds it (playt
 
 from typing import Any
 
+from observers.watch import observe
 from typeclasses.rooms import Room, ShipRoom
 from world.clues import news
 from world.content import LIMBO_ID, Content, HintsSpec, SituationSpec, load_content
@@ -109,6 +110,7 @@ def hint(caller: Any) -> None:
     )
     more: str = f" (More: |w{HINT}|n again.)" if level < len(situation.hints) - 1 else ""
     caller.msg(spoken(caller, spec, situation.hints[level]) + more)
+    observe(caller, "hint")
 
 
 def _in_the_expedition(caller: Any) -> bool:

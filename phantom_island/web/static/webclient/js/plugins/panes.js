@@ -21,7 +21,9 @@
  *     It also echoes each command the player sends into the Main pane, in its own colour
  *     after a divider line (class "pi-echo", styled in panes.css), so the log shows what
  *     was typed. Telnet clients show what was typed themselves, so the server doesn't echo.
- *     Login lines (connect/create) aren't echoed: they hold a password.
+ *     Login lines (connect/create) aren't echoed: they hold a password. A clicked white
+ *     word (Evennia's <a id="mxplink">) sends its command itself, past onSend, so its
+ *     command is echoed from the click.
  */
 let phantom_island_panes = (function () {
 
@@ -63,10 +65,23 @@ let phantom_island_panes = (function () {
         window.plugin_handler.onText([escapeHtml(line)], { cls: "pi-echo" });
     };
 
+    // The command in a clicked link's onclick: Evennia.msg("text",["look beams"],{});
+    var LINK_COMMAND = /Evennia\.msg\("text",\["(.*?)"\]/;
+
+    // Echo the command of a clicked white word, as if typed. The link's own onclick sends
+    // it (its `return false` stops only the browser following the link, not this handler).
+    var onLinkClick = function () {
+        var found = LINK_COMMAND.exec($(this).attr("onclick") || "");
+        if (found) {
+            onSend(found[1].replace(/\\"/g, '"'));
+        }
+    };
+
     // Mandatory plugin init function
     var init = function () {
         window.Evennia.emitter.on("map", replaceIn("map"));
         window.Evennia.emitter.on("focus", replaceIn("focus"));
+        $(document).on("click", "a#mxplink", onLinkClick);
         console.log("Phantom Island panes plugin initialized");
     };
 

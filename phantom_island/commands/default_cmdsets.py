@@ -19,7 +19,10 @@ from typing import Any
 from evennia import default_cmds
 from evennia.commands.cmdhandler import CMD_NOMATCH
 from evennia.commands.command import Command as BaseCommand
+from evennia.commands.default.comms import CmdPage
 from evennia.utils.utils import list_to_string, string_suggestions
+
+from observers.watch import observe
 
 from .admin import CmdRecord, CmdStartOver
 from .discover import (
@@ -34,6 +37,7 @@ from .discover import (
     CmdUse,
 )
 from .explore import CmdAboard, CmdAshore, CmdGo, CmdMap
+from .observe import CmdObserver, CmdTell
 from .report import CmdCouncil, CmdReport
 from .talk import CmdAsk, CmdTalk
 
@@ -105,6 +109,27 @@ class CmdNoMatch(BaseCommand):
         else:
             answer += ' Type "help" for help.'
         caller.msg(answer)
+        observe(caller, "typo", typed=typed)
+
+
+class CmdPageNotTell(CmdPage):
+    """
+    send a private message to another account
+
+    Usage:
+      page <account> <message>
+      page[/switches] [<account>,<account>,... = <message>]
+      page <number>
+
+    Switches:
+      last - shows who you last messaged
+      list - show your last <number> of pages (default)
+
+    Evennia's `page` without its alias `tell`, which is how players talk to their
+    observers (commands/observe.py): with both, `tell` matched two commands.
+    """
+
+    aliases: list[str] = []
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -141,6 +166,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdHint())
         self.add(CmdReport())
         self.add(CmdCouncil())
+        self.add(CmdObserver())
+        self.add(CmdTell())
         self.add(CmdStartOver())
         self.add(CmdRecord())
         self.add(CmdNoMatch())
@@ -165,6 +192,7 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
         #
         # any commands you add below will overload the default ones.
         #
+        self.add(CmdPageNotTell())
         hide_from_players_help(self)
 
 

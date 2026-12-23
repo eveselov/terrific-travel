@@ -12,6 +12,7 @@ from typing import Any
 
 from evennia.objects.objects import DefaultCharacter
 
+from observers.watch import observe
 from world import recorder
 from world.discovery import notice_surroundings, return_things_home
 from world.focus import render_focus_html
@@ -103,6 +104,8 @@ class Character(ObjectParent, DefaultCharacter):
         if self.location is not None:
             recorder.note(self, f"Now in: {self.location.key}")
         notice_surroundings(self)
+        if self.location is not None:
+            observe(self, "arrive", place=str(self.location.key))
 
     def at_post_puppet(self, **kwargs: Any) -> None:
         """

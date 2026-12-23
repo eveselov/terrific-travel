@@ -82,6 +82,17 @@
 }
 
 /*
+ * An observer's line (observers/watch.py): set apart from the game's own text, in italics
+ * with a thin bar on the left. Its colour comes from the observer's persona file.
+ */
+.pi-observer {
+    font-style: italic;
+    border-left: 2px solid #555;
+    padding-left: 0.5em;
+    margin: 0.2em 0;
+}
+
+/*
  * Clickable white words (world/links.py): Evennia draws each as an <a id="mxplink">, which
  * sends its command when clicked. It keeps the look of the white word it was; the underline
  * and the pointer show only under the mouse.
